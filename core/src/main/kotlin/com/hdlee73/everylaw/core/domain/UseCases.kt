@@ -104,7 +104,7 @@ class GetDelegationTreeUseCase(
             DelegationTreeBuilder.refersTo(text, DelegationTreeBuilder.LAW_PREFIX, query.article)
         }
         if (foundDecrees != null && foundDecrees.second.isNotEmpty()) {
-            if (decrees.isEmpty()) warnings += "3단 비교에서 시행령 연결을 받지 못해, 시행령 본문의 '법 ${query.article.display}' 인용으로 찾았습니다."
+            if (decrees.isEmpty()) warnings += "시행령은 본문에서 '법 ${query.article.display}'을 인용한 조문으로 찾았어요. 위임 관계가 아닌 조문이 섞일 수 있으니 원문을 함께 확인해 주세요."
             decreeName = decreeName ?: foundDecrees.first
             decrees = decrees + foundDecrees.second.filter { f -> decrees.none { it.number.sameNo(f.number) } }
         }
@@ -178,7 +178,7 @@ class GetDelegationTreeUseCase(
     ): Pair<List<PrecedentSummary>, String> {
         val target = "${law.name} ${article.display}"
         val candidates = runCatching { repository.searchPrecedents(target) }
-            .onFailure { warnings += "판례 조회 실패: ${it.message}" }
+            .onFailure { warnings += "판례를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." }
             .getOrDefault(emptyList())
             .take(MAX_PREC_CANDIDATES)
         if (repository.isSample) return candidates.take(10) to "데모 데이터라 관련도를 가리지 않고 예시 판례를 보여 드려요."
